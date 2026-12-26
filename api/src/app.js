@@ -7,6 +7,7 @@
 const express = require("express");
 const cors = require("cors");
 const AqiSnapshot = require("../models/AqiSnapshot");
+const AqiHistory = require("../models/AqiHistory");
 const aqiRoutes = require("../routes/aqi");
 const errorHandler = require("./middleware/errorHandler");
 
@@ -35,6 +36,7 @@ app.get("/health", async (_req, res) => {
       status: "ok",
       database: "connected",
       cities_in_db: count,
+      history_points: await AqiHistory.estimatedDocumentCount(),
       timestamp: new Date().toISOString(),
     });
   } catch (err) {

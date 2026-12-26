@@ -46,7 +46,7 @@ class TestDataFetch(unittest.TestCase):
             expected_cols = [
                 "city", "date", "aqi", "pm25", "pm10", "no2", "co", "so2", "o3",
                 "temperature", "humidity", "wind_speed", "pressure",
-                "dominant_pollutant", "lat", "lng"
+                "dominant_pollutant", "lat", "lng", "forecast"
             ]
             self.assertListEqual(list(df.columns), expected_cols, f"DataFrame columns do not match {expected_cols}")
             self.assertEqual(df["city"].iloc[0], "London", "City column value does not match 'London'")
@@ -74,7 +74,7 @@ class TestDataFetch(unittest.TestCase):
         expected_cols = [
             "city", "date", "aqi", "pm25", "pm10", "no2", "co", "so2", "o3",
             "temperature", "humidity", "wind_speed", "pressure",
-            "dominant_pollutant", "lat", "lng"
+            "dominant_pollutant", "lat", "lng", "forecast"
         ]
         self.assertListEqual(list(df.columns), expected_cols, f"CSV columns do not match expected {expected_cols}")
         self.assertEqual(len(df["city"]), len(df["city"].unique()), "Duplicate city names found in saved CSV")

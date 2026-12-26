@@ -17,6 +17,8 @@ ENDPOINTS = [
     "/api/aqi/fresh",
     "/api/aqi/rankings",
     "/api/aqi/delhi",
+    "/api/aqi/forecast/delhi",
+    "/api/aqi/delhi/history",
 ]
 
 results = []

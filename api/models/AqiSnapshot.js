@@ -35,6 +35,7 @@ const AqiSnapshotSchema = new Schema(
       default: "Unknown",
     },
     is_high_pollution: { type: Boolean, default: false },
+    forecast: { type: Array, default: [] },
     last_written: { type: Date, default: null },
   },
   {

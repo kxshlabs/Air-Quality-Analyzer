@@ -6,6 +6,7 @@ and provides database verification and full pipeline orchestration.
 
 import os
 import sys
+import json
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 import pandas as pd
@@ -19,6 +20,7 @@ MONGO_URI = os.getenv("MONGODB_URI")
 
 DB_NAME = "airquality"
 COLLECTION_NAME = "aqi_snapshots"
+HISTORY_COLLECTION_NAME = "aqi_history"
 
 
 def get_db_client():
@@ -93,6 +95,7 @@ def write_aqi_data(df: pd.DataFrame) -> int:
                 "freshness": row["freshness"] if "freshness" in row and pd.notna(row["freshness"]) else "Unknown",
                 "data_quality": row["data_quality"] if "data_quality" in row and pd.notna(row["data_quality"]) else "Unknown",
                 "is_high_pollution": bool(row["is_high_pollution"]) if "is_high_pollution" in row and pd.notna(row["is_high_pollution"]) else False,
+                "forecast": json.loads(row["forecast"]) if pd.notna(row.get("forecast")) else [],
                 "last_written": datetime.now(timezone.utc)
             }
             documents.append(doc)
@@ -103,6 +106,18 @@ def write_aqi_data(df: pd.DataFrame) -> int:
         ]
 
         result = collection.bulk_write(operations, ordered=False)
+
+        history = [
+            UpdateOne(
+                {"city": doc["city"], "date": doc["date"]},
+                {"$setOnInsert": {"city": doc["city"], "date": doc["date"], "aqi": doc["aqi"]}},
+                upsert=True
+            )
+            for doc in documents if doc["date"] and doc["aqi"] is not None
+        ]
+        if history:
+            added = db[HISTORY_COLLECTION_NAME].bulk_write(history, ordered=False).upserted_count
+            print(f"[DB] History points added: {added}")
 
         print(f"[DB] Upserted: {result.upserted_count} new cities")
         print(f"[DB] Modified: {result.modified_count} existing cities")

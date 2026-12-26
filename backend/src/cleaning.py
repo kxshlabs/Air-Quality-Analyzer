@@ -99,9 +99,9 @@ def standardize_columns(df):
 
 def evaluate_quality(valid_count):
     """Evaluate data quality rating based on number of available pollutant measurements."""
-    if valid_count == 4:
+    if valid_count >= 5:
         return "good"
-    if valid_count in [2, 3]:
+    if valid_count >= 3:
         return "partial"
     return "poor"
 
@@ -134,9 +134,9 @@ def flag_data_quality(df):
 
     print("\n--- Data Quality & Pollution Summary ---")
     print(f"High pollution cities (AQI > 150): {high_pol_count}")
-    print(f"Good data quality (4/4 pollutants): {len(good_cities)} cities -> {', '.join(good_cities)}")
-    print(f"Partial data quality (2-3 pollutants): {len(partial_cities)} cities -> {', '.join(partial_cities)}")
-    print(f"Poor data quality (0-1 pollutants): {len(poor_cities)} cities -> {', '.join(poor_cities)}")
+    print(f"Good data quality (5-6 pollutants): {len(good_cities)} cities -> {', '.join(good_cities)}")
+    print(f"Partial data quality (3-4 pollutants): {len(partial_cities)} cities -> {', '.join(partial_cities)}")
+    print(f"Poor data quality (0-2 pollutants): {len(poor_cities)} cities -> {', '.join(poor_cities)}")
 
     return cleaned_df
 

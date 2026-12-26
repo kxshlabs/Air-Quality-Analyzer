@@ -13,7 +13,13 @@
 const { Router } = require("express");
 const AqiSnapshot = require("../models/AqiSnapshot");
 
+const AqiHistory = require("../models/AqiHistory");
+
 const router = Router();
+
+/** Case-insensitive exact match, with regex characters in user input escaped. */
+const cityMatch = (name) =>
+  new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
 
 /**
  * GET /api/aqi
@@ -90,9 +96,8 @@ router.get("/rankings", async (_req, res, next) => {
  */
 router.get("/:city", async (req, res, next) => {
   try {
-    const cityRegex = new RegExp(`^${req.params.city}$`, "i");
     const snapshot = await AqiSnapshot
-      .findOne({ city: cityRegex }, { __v: 0, _id: 0 })
+      .findOne({ city: cityMatch(req.params.city) }, { __v: 0, _id: 0 })
       .lean();
 
     if (!snapshot) {
@@ -100,6 +105,36 @@ router.get("/:city", async (req, res, next) => {
     }
 
     res.json(snapshot);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** GET /api/aqi/forecast/:city: up to 3 days from today (UTC). */
+router.get("/forecast/:city", async (req, res, next) => {
+  try {
+    const snapshot = await AqiSnapshot
+      .findOne({ city: cityMatch(req.params.city) }, { forecast: 1, _id: 0 })
+      .lean();
+    if (!snapshot) return res.status(404).json({ error: "City not found" });
+
+    const today = new Date().toISOString().slice(0, 10);
+    res.json({ forecast: (snapshot.forecast ?? []).filter((d) => d.date >= today).slice(0, 3) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** GET /api/aqi/:city/history?days=7: readings oldest first (max 90 days). */
+router.get("/:city/history", async (req, res, next) => {
+  try {
+    const days = Math.min(Math.max(parseInt(req.query.days, 10) || 7, 1), 90);
+    const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+    const data = await AqiHistory
+      .find({ city: cityMatch(req.params.city), date: { $gte: since } }, { _id: 0, date: 1, aqi: 1 })
+      .sort({ date: 1 })
+      .lean();
+    res.json({ data });
   } catch (err) {
     next(err);
   }

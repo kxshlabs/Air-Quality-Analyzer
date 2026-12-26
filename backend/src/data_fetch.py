@@ -6,6 +6,7 @@ saves the aggregated dataset to CSV format.
 """
 
 import os
+import json
 import time
 import requests
 import pandas as pd
@@ -53,13 +54,22 @@ WORLD_CAPITALS = ACTIVE_CITIES_100
 DEFAULT_COLUMNS = [
     "city", "date", "aqi", "pm25", "pm10", "no2", "co", "so2", "o3",
     "temperature", "humidity", "wind_speed", "pressure",
-    "dominant_pollutant", "lat", "lng"
+    "dominant_pollutant", "lat", "lng", "forecast"
 ]
 NUMERIC_COLUMNS = [
     "aqi", "pm25", "pm10", "no2", "co", "so2", "o3",
     "temperature", "humidity", "wind_speed", "pressure", "lat", "lng"
 ]
 RAW_DATA_PATH = os.path.join("data", "raw", "aqi_raw.csv")
+
+
+def shape_forecast(daily: dict) -> str:
+    """Turns WAQI's per-pollutant daily forecast into a JSON list of one entry per date."""
+    days = {}
+    for key in ("pm25", "o3", "uvi"):
+        for item in daily.get(key, []):
+            days.setdefault(item["day"], {"date": item["day"]})[f"{key}_avg"] = item.get("avg")
+    return json.dumps([days[d] for d in sorted(days)])
 
 
 def fetch_city_aqi(city_name: str) -> pd.DataFrame:
@@ -107,7 +117,8 @@ def fetch_city_aqi(city_name: str) -> pd.DataFrame:
             "pressure": iaqi.get("p", {}).get("v"),
             "dominant_pollutant": payload.get("dominentpol"),
             "lat": geo[0] if len(geo) > 0 else None,
-            "lng": geo[1] if len(geo) > 1 else None
+            "lng": geo[1] if len(geo) > 1 else None,
+            "forecast": shape_forecast(payload.get("forecast", {}).get("daily", {}))
         }
 
         return pd.DataFrame([reading])
