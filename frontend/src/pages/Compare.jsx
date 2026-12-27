@@ -20,12 +20,12 @@ export default function Compare() {
 
   const metrics = [
     { key: "aqi", label: "Overall AQI", unit: "", isPollutant: true },
-    { key: "pm25", label: "PM2.5", unit: "µg/m³", isPollutant: true },
-    { key: "pm10", label: "PM10", unit: "µg/m³", isPollutant: true },
-    { key: "no2", label: "NO₂", unit: "µg/m³", isPollutant: true },
-    { key: "co", label: "CO", unit: "mg/m³", isPollutant: true },
-    { key: "so2", label: "SO₂", unit: "µg/m³", isPollutant: true },
-    { key: "o3", label: "O₃", unit: "µg/m³", isPollutant: true },
+    { key: "pm25", label: "PM2.5", unit: "AQI", isPollutant: true },
+    { key: "pm10", label: "PM10", unit: "AQI", isPollutant: true },
+    { key: "no2", label: "NO₂", unit: "AQI", isPollutant: true },
+    { key: "co", label: "CO", unit: "AQI", isPollutant: true },
+    { key: "so2", label: "SO₂", unit: "AQI", isPollutant: true },
+    { key: "o3", label: "O₃", unit: "AQI", isPollutant: true },
     { key: "temperature", label: "Temperature", unit: "°C", isPollutant: false },
     { key: "humidity", label: "Humidity", unit: "%", isPollutant: false },
     { key: "wind_speed", label: "Wind Speed", unit: "m/s", isPollutant: false },

@@ -80,12 +80,12 @@ function getCityHealthAdvisory(aqi) {
 }
 
 const POLLUTANT_CONFIG = [
-  { key: "pm25", label: "PM2.5", unit: "µg/m³", max: 300 },
-  { key: "pm10", label: "PM10", unit: "µg/m³", max: 400 },
-  { key: "o3", label: "O₃", unit: "ppb", max: 200 },
-  { key: "so2", label: "SO₂", unit: "µg/m³", max: 200 },
-  { key: "no2", label: "NO₂", unit: "µg/m³", max: 200 },
-  { key: "co", label: "CO", unit: "mg/m³", max: 50 },
+  { key: "pm25", label: "PM2.5", unit: "AQI", max: 500 },
+  { key: "pm10", label: "PM10", unit: "AQI", max: 500 },
+  { key: "o3", label: "O₃", unit: "AQI", max: 500 },
+  { key: "so2", label: "SO₂", unit: "AQI", max: 500 },
+  { key: "no2", label: "NO₂", unit: "AQI", max: 500 },
+  { key: "co", label: "CO", unit: "AQI", max: 500 },
 ];
 
 function SemicircleGauge({ value, max, color }) {
@@ -305,7 +305,7 @@ export default function CityDetail() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-heading font-bold text-white">
-            Live Pollutant Concentrations
+            Live Pollutant Indices (AQI)
           </h2>
           <span className="text-xs font-mono text-dark-muted">
             Telemetry Breakdown
@@ -617,13 +617,13 @@ export default function CityDetail() {
                   <div className="flex justify-between">
                     <span className="text-dark-muted">PM2.5 Avg:</span>
                     <span className="text-white font-bold">
-                      {day.pm25_avg != null ? `${day.pm25_avg} µg/m³` : "—"}
+                      {day.pm25_avg != null ? `${day.pm25_avg} AQI` : "—"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-dark-muted">O₃ Avg:</span>
                     <span className="text-white font-bold">
-                      {day.o3_avg != null ? `${day.o3_avg} ppb` : "—"}
+                      {day.o3_avg != null ? `${day.o3_avg} AQI` : "—"}
                     </span>
                   </div>
                   <div className="flex justify-between">

@@ -74,7 +74,9 @@ describe("CityDetail Page Component", () => {
       expect(screen.getByText("Tokyo")).toBeInTheDocument();
       expect(screen.getByText(/Air quality is good\. Enjoy outdoor activities\./i)).toBeInTheDocument();
       expect(screen.getByText("Your Personal Risk")).toBeInTheDocument();
-      expect(screen.getByText("Live Pollutant Concentrations")).toBeInTheDocument();
+      expect(screen.getByText("Live Pollutant Indices (AQI)")).toBeInTheDocument();
+      expect(screen.queryByText(/µg\/m³/i)).not.toBeInTheDocument();
+      expect(screen.getAllByText("AQI").length).toBeGreaterThanOrEqual(6);
     });
   });
 
@@ -98,3 +100,4 @@ describe("CityDetail Page Component", () => {
     });
   });
 });
+

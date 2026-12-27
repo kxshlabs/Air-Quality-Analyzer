@@ -376,7 +376,7 @@ export default function Rankings() {
 
                       {/* PM2.5: value or "—" */}
                       <td className="px-4 py-3.5 text-right font-mono text-white/90">
-                        {city.pm25 != null ? `${city.pm25} µg/m³` : "—"}
+                        {city.pm25 != null ? `${city.pm25} AQI` : "—"}
                       </td>
 
                       {/* Dominant Pollutant tag */}

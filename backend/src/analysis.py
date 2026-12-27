@@ -82,34 +82,39 @@ def get_city_summary(city_name):
     city_spikes = spike_df[spike_df["city"].str.lower() == city_name.lower()] if not spike_df.empty and "city" in spike_df.columns else pd.DataFrame()
     city_profile = profile_df[profile_df["city"].str.lower() == city_name.lower()] if not profile_df.empty and "city" in profile_df.columns else pd.DataFrame()
 
-    # Determine latest AQI
-    if not city_clean.empty:
-        pm25 = city_clean.iloc[-1].get("pm25", 50)
-        current_aqi = round(pm25 * 1.5, 2)
-    elif not city_risk.empty:
-        current_aqi = city_risk.iloc[0].get("avg_aqi", 100.0)
-    else:
-        current_aqi = 100.0
+    # Determine latest AQI directly (never derive from pm25)
+    current_aqi = None
+    if not city_clean.empty and "aqi" in city_clean.columns:
+        val = city_clean.iloc[-1].get("aqi")
+        if pd.notna(val):
+            current_aqi = float(val)
+    elif not city_risk.empty and "avg_aqi" in city_risk.columns:
+        val = city_risk.iloc[0].get("avg_aqi")
+        if pd.notna(val):
+            current_aqi = float(val)
 
-    # Determine category
-    if current_aqi <= 50:
+    # Determine category using US EPA AQI bands (matches Dashboard)
+    if current_aqi is None:
+        aqi_category = "Unknown"
+        health_message = "No data available for this city."
+    elif current_aqi <= 50:
         aqi_category = "Good"
         health_message = "Air quality is satisfactory. Safe for all groups."
     elif current_aqi <= 100:
-        aqi_category = "Satisfactory"
-        health_message = "Acceptable air quality. Sensitive groups should limit prolonged outdoor exposure."
-    elif current_aqi <= 200:
         aqi_category = "Moderate"
-        health_message = "Sensitive groups may experience health effects. General public unlikely to be affected."
+        health_message = "Acceptable. Unusually sensitive people should limit prolonged outdoor exertion."
+    elif current_aqi <= 150:
+        aqi_category = "Unhealthy (Sensitive)"
+        health_message = "Sensitive groups (children, elderly, respiratory patients) should reduce outdoor activity."
+    elif current_aqi <= 200:
+        aqi_category = "Unhealthy"
+        health_message = "Everyone may begin to experience health effects. Limit outdoor activity."
     elif current_aqi <= 300:
-        aqi_category = "Poor"
-        health_message = "Everyone may begin to experience health effects. Sensitive groups should avoid outdoor activity."
-    elif current_aqi <= 400:
-        aqi_category = "Very Poor"
-        health_message = "Health alert. Everyone should avoid outdoor activity. Wear N95 masks outdoors."
+        aqi_category = "Very Unhealthy"
+        health_message = "Health alert: Serious effects for everyone. Avoid all outdoor exposure."
     else:
-        aqi_category = "Severe"
-        health_message = "Health emergency. Avoid all outdoor exposure. Schools and outdoor events should be cancelled."
+        aqi_category = "Hazardous"
+        health_message = "HAZARDOUS: Emergency conditions. Everyone must stay indoors with air filtration."
 
     # Dominant pollutant
     if not city_profile.empty:

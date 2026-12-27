@@ -156,7 +156,7 @@ npm run dev
 ```
 
 - **`data_fetch.py`**: Queries real-time air quality metrics for 100 global cities from the WAQI API.
-- **`cleaning.py`**: Normalizes pollutant concentrations, validates data bounds, and tags data freshness.
+- **`cleaning.py`**: Standardizes pollutant AQI index values and weather columns, flags data quality and high pollution, and tags data freshness.
 - **`db_writer.py`**: Upserts processed AQI snapshots directly into MongoDB Atlas.
 
 ---

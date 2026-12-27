@@ -24,12 +24,12 @@ import { getAQIColor, getAQILabel, formatAQI, getCityRegion } from "../utils/aqi
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:10000";
 
 const POLLUTANT_AXES = [
-  { key: "pm25", label: "PM2.5", max: 300, unit: "µg/m³" },
-  { key: "pm10", label: "PM10", max: 400, unit: "µg/m³" },
-  { key: "o3", label: "O₃", max: 200, unit: "µg/m³" },
-  { key: "so2", label: "SO₂", max: 200, unit: "µg/m³" },
-  { key: "no2", label: "NO₂", max: 200, unit: "µg/m³" },
-  { key: "co", label: "CO", max: 50, unit: "mg/m³" },
+  { key: "pm25", label: "PM2.5", max: 500, unit: "AQI" },
+  { key: "pm10", label: "PM10", max: 500, unit: "AQI" },
+  { key: "o3", label: "O₃", max: 500, unit: "AQI" },
+  { key: "so2", label: "SO₂", max: 500, unit: "AQI" },
+  { key: "no2", label: "NO₂", max: 500, unit: "AQI" },
+  { key: "co", label: "CO", max: 500, unit: "AQI" },
 ];
 
 export default function Analytics() {
@@ -737,7 +737,7 @@ export default function Analytics() {
               <span>🔮</span> 3-Day Atmospheric Forecast: <span className="text-accent">{selectedCity}</span>
             </h2>
             <p className="text-xs text-dark-muted">
-              Projected concentrations for PM2.5, Ozone, and UV radiation
+              Projected AQI levels for PM2.5, Ozone, and UV index
             </p>
           </div>
         </div>
@@ -771,11 +771,11 @@ export default function Analytics() {
                 <div className="space-y-1.5 text-xs font-mono">
                   <div className="flex justify-between">
                     <span className="text-dark-muted">PM2.5 Avg:</span>
-                    <span className="text-white font-bold">{day.pm25_avg != null ? `${day.pm25_avg} µg/m³` : "—"}</span>
+                    <span className="text-white font-bold">{day.pm25_avg != null ? `${day.pm25_avg} AQI` : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-dark-muted">O₃ Avg:</span>
-                    <span className="text-white font-bold">{day.o3_avg != null ? `${day.o3_avg} µg/m³` : "—"}</span>
+                    <span className="text-white font-bold">{day.o3_avg != null ? `${day.o3_avg} AQI` : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-dark-muted">UVI Avg:</span>
